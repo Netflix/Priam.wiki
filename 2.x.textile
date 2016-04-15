@@ -1,4 +1,4 @@
-Priam 2.0 is written to run with C* 2.X and DSE 4.X.
+Priam 2.x is written to run with C* 2.X and DSE 4.X.
 
 h2.  Setting up properties
 
