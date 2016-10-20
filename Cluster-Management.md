@@ -10,6 +10,7 @@ To specify interval, create FP “Priam.flush.interval”.  The value is a name=
 
 ##Manually invocation
 curl “http://localhost:8080/Priam/REST/v1/cassadmin/flush”
+
 -The result will be a json payload.
 --For success, the payload is a list of keyspace(s) flushed.  E.g. {"keyspace_flushed":["dse_system","pappyperftest","system_traces"]}
 --For failure, the payload will be {“status:ERROR”, “component:flush”}
