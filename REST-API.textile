@@ -60,3 +60,4 @@ h3. Backup/Restore related
 |/v1/backup/list?daterange=default&filter=filter_ | Show the list of backup files | Date range can be 'default' or empty which will select date range between yesterday and today, Valid Filter types are : SNAP, SST & META |
 |/v1/backup/list?daterange=start_,endDate_&filter=filter_ | Show the list of backup files. |Start and end date("yyyyMMddHHmm"), Valid Filter types are : SNAP, SST & META |
 |/v1/backup/list | Returns a json formatted list of files in the backup | |
+|/v1/backup/validate/snapshot/start_,endDate_(or default) | Returns a json formatted response containing information if snapshot was valid by comparing META file and backup filesystem. |start_ and endDate_("yyyyMMddHHmm"). Default latest snapshot in day-1. |
