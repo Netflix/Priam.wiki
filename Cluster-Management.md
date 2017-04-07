@@ -18,22 +18,28 @@ The result will be a json payload.
 # Backup
 Take the backup (full snapshot and incremental) of the cluster at a specified time. 
 ## Configuration
-### Snapshot Configuration
 1. **_priam.s3.bucket_**: This is the default S3 location where all backup files will be uploaded to. E.g. ```s3_bucket_region```. Default: ```cassandra-archive```
-2. **_priam.backup.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for backup. The default value is ```HOUR```. 
+2. **_priam.upload.throttle_**: This allows backup/incremental's to be throttled so they don't end up taking all the bandwidth from Cassandra. Note: try to schedule full snapshot during off-peak time. Tweak this only if required else your snapshot would starve. Default: ```MAX_INT_VALUE```. 
+### Snapshot Configuration
+
+1. **_priam.backup.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for backup. The default value is ```HOUR```. 
 * ```CRON```: This allows backup to run on CRON and it expects a valid value of **_priam.backup.cron_** to be there. If not, priam will not start and fail fast. 
 * ```HOUR```: This allows backup to run on a daily basis at a given hour. It expects a valid value of **_priam.backup.hour_** to be there. If not, priam will not start and fail fast. 
-3. **_priam.backup.hour_**: This allows backup to run on a daily basis at a given hour. If the value is ```-1```, it means snapshot backups and incremental are disabled. Default value: ```12```
-4. **_priam.backup.cron_**: This allows backups to be run on CRON. Example: you want to run a backup once a week. Value needs to be a valid CRON expression. To disable backup, use the value of ```-1```. The default value is to backup at ```12```. 
-5. **_priam.backup.threads_**: The number of backup threads to be used to upload files to S3. Default: ```2```
-6. **_priam.snapshot.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while performing the snapshot for the cluster. E.g. ```system*,perftest*```. Default: ```None```
-7. **_priam.snapshot.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while performing the snapshot for the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
+2. **_priam.backup.hour_**: This allows backup to run on a daily basis at a given hour. If the value is ```-1```, it means snapshot backups and incremental are disabled. Default value: ```12```
+3. **_priam.backup.cron_**: This allows backups to be run on CRON. Example: you want to run a backup once a week. Value needs to be a valid CRON expression. To disable backup, use the value of ```-1```. The default value is to backup at ```12```. 
+4. **_priam.backup.threads_**: The number of backup threads to be used to upload files to S3. Default: ```2```
+5. **_priam.snapshot.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while performing the snapshot for the cluster. E.g. ```system*,perftest*```. Default: ```None```
+6. **_priam.snapshot.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while performing the snapshot for the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
 
 
 ### Incremental Configuration
 1. **_priam.backup.incremental.enable_**: This allows the incremental backups to be uploaded to S3. By default every 10 seconds, Priam will try to upload any new files flushed/compacted by Cassandra to disk. Default: ```true```
 2. **_priam.incremental.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while backing up the incremental's for the cluster. E.g. ```system*,perftest*```. Default: ```None```
 3. **_priam.incremental.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while backing up the incremental's for the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
+4. **_priam.incremental.bkup.parallel_**: Allow upload of incremental's in parallel using multiple threads. Note that this will take more bandwidth of your cluster and thus should be used with caution. It may be required when you do repair your instance primary token range using subrange repair creating a lot of small files during the process. Default: ```false```
+5. **_priam.incremental.bkup.max.consumers_**: The maximum number of consumer threads to use while uploading incremental's when running in parallel mode. Default: ```4```
+6. **_priam.incremental.bkup.queue.size_**: The max size of the queue in which `producer` can put the incremental files to be uploaded by consumers. Default: ```100000```
+
 
 # Restore
 Restore the cluster from a backup (for disaster recovery/debugging etc) to a similar sized cluster. 
@@ -44,4 +50,19 @@ Restore the cluster from a backup (for disaster recovery/debugging etc) to a sim
 4. **_priam.restore.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while restoring the cluster. E.g. ```system*,perftest*```. Default: ```None```
 5. **_priam.restore.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while restoring the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
 6. **_priam.restore.keyspaces_**: List of keyspaces to be restored from the backup. This is equivalent to include filter. Noe that the exclude filters (**_priam.restore.keyspace.filter_** and **_priam.restore.cf.filter_**) are applied before this filter. Default: ```None```
-***
+
+# Encryption of Backup/Restore
+Backups can be encrypted by Priam. Priam can also restore from the encrypted backups for disaster recovery. Note that encryption/decryption is generally CPU and time intensive process. While uploading the file, it would be first compressed and then encrypted. The reverse of that happens when downloading the file i.e. decrypt and then decompress. 
+## Configuration
+1. **_priam.encrypted.backup.enabled_**: Allow encryption while uploading and decryption while restoring of the snapshot, incremental and commit logs. Default: ```false```
+2. **_priam.pgp.password.phrase_**: Passphrase used by the cryptography algorithm to encrypt/decrypt. By default it is expected that this value will be encrypted using open encrypt. Default: ```None```.  
+3. **_priam.private.key.location_**: The location on disk of the private key used by the cryptography algorithm. 
+4. **_priam.pgp.pubkey.file.location_**: The location on disk of the public key used by the cryptography algorithm. 
+
+# Support for Google Cloud/Secondary AWS accounts
+Currently, Google cloud and secondary/cross AWS accounts are mainly supported for restoring the backups. 
+## Configuration
+1. **_priam.gcs.service.acct.id_**: Google Cloud Storage service account id. This value is supposed to be encrypted using open encrypt. Default: ```None```
+2. **_priam.gcs.service.acct.private.key_**: The absolute path on disk for the Google Cloud Storage PFX file (i.e. the combined format of the private key and certificate). This value is supposed to be encrypted using open encrypt. Default: ```None```
+3. **_priam.restore.source.type_**: The type of source for the restore.  Valid values: AWSCROSSACCT or GOOGLE. Default: ```None```
+4. **_priam.roleassumption.arn_**: Amazon Resource Name to assume while restoring the backups from an AWS account which requires cross account assumption. Default: ```None```
