@@ -61,3 +61,5 @@ h3. Backup/Restore related
 |/v1/backup/list?daterange=start_,endDate_&filter=filter_ | Show the list of backup files. |Start and end date("yyyyMMddHHmm"), Valid Filter types are : SNAP, SST & META |
 |/v1/backup/list | Returns a json formatted list of files in the backup | |
 |/v1/backup/validate/snapshot/start_,endDate_(or default) | Returns a json formatted response containing information if snapshot was valid by comparing META file and backup filesystem. |start_ and endDate_("yyyyMMddHHmm" or "yyyyMMdd"). Default latest snapshot in day-1. |
+|/v1/backup/status/date_/snapshots | Get all the backup information for a given date. | date_ ("yyyyMMdd")|
+|/v1/backup/status/date_ | Get the latest backup status for given date. If there are multiple it will show the latest backup status. |date_ ("yyyMMdd")| 
