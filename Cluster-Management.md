@@ -40,7 +40,8 @@ Take the backup (full snapshot and incremental) of the cluster at a specified ti
 5. **_priam.incremental.bkup.max.consumers_**: The maximum number of consumer threads to use while uploading incremental's when running in parallel mode. Default: ```4```
 6. **_priam.incremental.bkup.queue.size_**: The max size of the queue in which `producer` can put the incremental files to be uploaded by consumers. Default: ```100000```
 
-
+### Commit log Configuration
+1. **_priam.clbackup.enabled_**: This allows the backup of the commit logs from cassandra to backup location. The default value to check for new commit log is 1 min. Default: ```false```
 # Restore
 Restore the cluster from a backup (for disaster recovery/debugging etc) to a similar sized cluster. 
 ## Configuration
@@ -50,6 +51,7 @@ Restore the cluster from a backup (for disaster recovery/debugging etc) to a sim
 4. **_priam.restore.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while restoring the cluster. E.g. ```system*,perftest*```. Default: ```None```
 5. **_priam.restore.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while restoring the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
 6. **_priam.restore.keyspaces_**: List of keyspaces to be restored from the backup. This is equivalent to include filter. Noe that the exclude filters (**_priam.restore.keyspace.filter_** and **_priam.restore.cf.filter_**) are applied before this filter. Default: ```None```
+7. **_priam.clrestore.max_**: Max number of commit logs to restore. This will by default take last N number of commit logs to restore if commit log backup is enabled. Default: ```10```. 
 
 # Encryption of Backup/Restore
 Backups can be encrypted by Priam. Priam can also restore from the encrypted backups for disaster recovery. Note that encryption/decryption is generally CPU and time intensive process. While uploading the file, it would be first compressed and then encrypted. The reverse of that happens when downloading the file i.e. decrypt and then decompress. 
