@@ -1,8 +1,8 @@
 # Flush 
 Flush the data in Memtables on 1:* keyspaces from memory to disk
 ## Configuration
-1. **_priam.flush.keyspaces_**: To flush specific keyspaces, set property and provide a comma delimited list of values (e.g. perftest,dse_system). If no override exists, all keyspaces (EXCLUDING system) will be flushed. Default: ```None```
-2. **_priam.flush.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for flush. The default value is ```HOUR```. 
+1. **_priam.flush.keyspaces_**: To flush specific keyspaces, set property and provide a comma-delimited list of values (e.g. perftest,dse_system). If no override exists, all keyspaces (EXCLUDING system) will be flushed. Default: ```None```
+2. **_priam.flush.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for the flush. The default value is ```HOUR```. 
 * ```CRON```: This allows flush to run on CRON and it expects either a valid value of **_priam.flush.cron_** or no override(null) to be there. If not, priam will not start and fail fast. 
 * ```HOUR```: This allows flush to run either on a daily basis at a given hour or hourly at a certain minute. It expects either a valid value of **_priam.flush.interval_** or no override(null) to be there. If not, priam will not start and fail fast. 
 3. **_priam.flush.cron_**: This allows flush to be run on CRON. Example: you want to run flush every 15 minutes. Value needs to be a valid CRON expression. To disable flush, remove any overrides i.e. return null for this value. The default value is ```null```. 
@@ -44,7 +44,7 @@ Take the backup (full snapshot and incremental) of the cluster at a specified ti
 6. **_priam.incremental.bkup.queue.size_**: The max size of the queue in which `producer` can put the incremental files to be uploaded by consumers. Default: ```100000```
 
 ### Commit log Configuration
-1. **_priam.clbackup.enabled_**: This allows the backup of the commit logs from cassandra to backup location. The default value to check for new commit log is 1 min. Default: ```false```
+1. **_priam.clbackup.enabled_**: This allows the backup of the commit logs from Cassandra to the backup location. The default value to check for new commit log is 1 min. Default: ```false```
 # Restore
 Restore the cluster from a backup (for disaster recovery/debugging etc) to a similar sized cluster. 
 ## Configuration
@@ -57,12 +57,13 @@ Restore the cluster from a backup (for disaster recovery/debugging etc) to a sim
 7. **_priam.clrestore.max_**: Max number of commit logs to restore. This will by default take last N number of commit logs to restore if commit log backup is enabled. Default: ```10```. 
 
 # Encryption of Backup/Restore
-Backups can be encrypted by Priam. Priam can also restore from the encrypted backups for disaster recovery. Note that encryption/decryption is generally CPU and time intensive process. While uploading the file, it would be first compressed and then encrypted. The reverse of that happens when downloading the file i.e. decrypt and then decompress. 
+Backups can be encrypted by Priam. Priam can also restore from the encrypted backups for disaster recovery. Note that encryption/decryption is generally CPU and time-intensive process. While uploading the file, it would be first compressed and then encrypted. The reverse of that happens when downloading the file i.e. decrypt and then decompress. 
 ## Configuration
-1. **_priam.encrypted.backup.enabled_**: Allow encryption while uploading and decryption while restoring of the snapshot, incremental and commit logs. Default: ```false```
-2. **_priam.pgp.password.phrase_**: Passphrase used by the cryptography algorithm to encrypt/decrypt. By default it is expected that this value will be encrypted using open encrypt. Default: ```None```.  
-3. **_priam.private.key.location_**: The location on disk of the private key used by the cryptography algorithm. 
-4. **_priam.pgp.pubkey.file.location_**: The location on disk of the public key used by the cryptography algorithm. 
+1. **_priam.encrypted.backup.enabled_**: Allow encryption while uploading of the snapshot, incremental and commit logs. Default: ```false```
+2. **_priam.encrypted.restore.enabled_**: Allow decryption while downloading/restoring of the snapshot, incremental and commit logs. Default: ```false```
+3. **_priam.pgp.password.phrase_**: The passphrase used by the cryptography algorithm to encrypt/decrypt. By default, it is expected that this value will be encrypted using open encrypt. Default: ```None```.  
+4. **_priam.private.key.location_**: The location on disk of the private key used by the cryptography algorithm. 
+5. **_priam.pgp.pubkey.file.location_**: The location on disk of the public key used by the cryptography algorithm. 
 
 # Support for Google Cloud/Secondary AWS accounts
 Currently, Google cloud and secondary/cross AWS accounts are mainly supported for restoring the backups. 
@@ -70,4 +71,4 @@ Currently, Google cloud and secondary/cross AWS accounts are mainly supported fo
 1. **_priam.gcs.service.acct.id_**: Google Cloud Storage service account id. This value is supposed to be encrypted using open encrypt. Default: ```None```
 2. **_priam.gcs.service.acct.private.key_**: The absolute path on disk for the Google Cloud Storage PFX file (i.e. the combined format of the private key and certificate). This value is supposed to be encrypted using open encrypt. Default: ```None```
 3. **_priam.restore.source.type_**: The type of source for the restore.  Valid values: AWSCROSSACCT or GOOGLE. Default: ```None```
-4. **_priam.roleassumption.arn_**: Amazon Resource Name to assume while restoring the backups from an AWS account which requires cross account assumption. Default: ```None```
+4. **_priam.roleassumption.arn_**: Amazon Resource Name to assume while restoring the backups from an AWS account which requires cross-account assumption. Default: ```None```
