@@ -72,3 +72,8 @@ Currently, Google cloud and secondary/cross AWS accounts are mainly supported fo
 2. **_priam.gcs.service.acct.private.key_**: The absolute path on disk for the Google Cloud Storage PFX file (i.e. the combined format of the private key and certificate). This value is supposed to be encrypted using open encrypt. Default: ```None```
 3. **_priam.restore.source.type_**: The type of source for the restore.  Valid values: AWSCROSSACCT or GOOGLE. Default: ```None```
 4. **_priam.roleassumption.arn_**: Amazon Resource Name to assume while restoring the backups from an AWS account which requires cross-account assumption. Default: ```None```
+
+# Support for SNS Notifications
+Priam can send a PRE and POST SNS message for each file that is going to be uploaded to S3. 
+## Configuration
+1. **_priam.backup.notification.topic.arn_**: Amazon Resource Name for the SNS service where notifications need to be sent. This assumes that all the topics are created and the instance has permission to send SNS messages. Disabled if the value is null or empty. Default: ```None```. 
