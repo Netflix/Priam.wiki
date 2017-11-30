@@ -43,6 +43,9 @@ Priam uses snappy compression to compress data files.  Each file is chunked and 
 ## Throttling
 Throttling of uploads helps reduce disk IO and network IO as well. With Priam properties, you can set the Mb/s which are read from the disk. 
 
+## SNS Notifications
+Priam can send SNS Notifications, pre and post upload of any file to S3. This allows a cleaner integration with external service depending on backups which are about to be uploaded. 
+
 ## Restore
 Data from a snapshot can be restored to the same cluster or a different cluster.  To restore a cluster, the user specifies a start and end time for which the backup data is available.  Priam executes the following sequence of steps for restoring:
 
