@@ -1,4 +1,3 @@
-# Enabling authentication/authorization on Cassandra
 * Make sure following parameters are either commented or do not exist in _cassandra.yaml_ before enabling authentication / authorization on Cassandra, if not done will generate huge schema differences. 
 ```text
 auth_replication_strategy
