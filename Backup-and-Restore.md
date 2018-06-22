@@ -53,6 +53,7 @@ Data from a snapshot can be restored to the same cluster or a different cluster.
 * Download meta file for the snapshot
 * Download snapshot files specified in the meta file
 * Download all available incremental files up to the end time
+* Execute a post restore hook if available, and wait for completion of the hook execution
 * Start the cluster and join the ring
 The _LocationInfo_ files are ignored and not backed up.  This forces Cassandra to rediscover other nodes in the cluster upon restore and refresh the ring nodes. 
 
