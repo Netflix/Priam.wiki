@@ -55,6 +55,11 @@ Restore the cluster from a backup (for disaster recovery/debugging etc) to a sim
 5. **_priam.restore.cf.filter_**: List of column family regex names separated by a comma to filter(exclude) while restoring the cluster. E.g. ```system.local*,system.peers*,system.hints*```. Default: ```None```
 6. **_priam.restore.keyspaces_**: List of keyspaces to be restored from the backup. This is equivalent to include filter. Noe that the exclude filters (**_priam.restore.keyspace.filter_** and **_priam.restore.cf.filter_**) are applied before this filter. Default: ```None```
 7. **_priam.clrestore.max_**: Max number of commit logs to restore. This will by default take last N number of commit logs to restore if commit log backup is enabled. Default: ```10```. 
+8. **_priam.postrestorehook.enabled_**: indicates if postrestorehook is enabled.
+9. **_priam.postrestorehook_**: contains the command with arguments to be executed as part of postrestorehook. Priam would wait for completion of this hook before proceeding to starting C*.
+10. **_priam.postrestorehook.heartbeat.filename_**: heartbeat file that postrestorehook emits. Priam keeps a tab on this file to make sure postrestorehook is making progress. Otherwise, a new process of postrestorehook would be spawned (upon killing existing process if still exists)
+11. **_priam.postrestorehook.done.filename_**:'done' file that postrestorehook creates upon completion of execution.
+12. **_priam.postrestorehook.timeout.in.days_**:maximum time that Priam should wait before killing the postrestorehook process (if not already complete)
 
 # Encryption of Backup/Restore
 Backups can be encrypted by Priam. Priam can also restore from the encrypted backups for disaster recovery. Note that encryption/decryption is generally CPU and time-intensive process. While uploading the file, it would be first compressed and then encrypted. The reverse of that happens when downloading the file i.e. decrypt and then decompress. 
@@ -64,11 +69,6 @@ Backups can be encrypted by Priam. Priam can also restore from the encrypted bac
 3. **_priam.pgp.password.phrase_**: The passphrase used by the cryptography algorithm to encrypt/decrypt. By default, it is expected that this value will be encrypted using open encrypt. Default: ```None```.  
 4. **_priam.private.key.location_**: The location on disk of the private key used by the cryptography algorithm. 
 5. **_priam.pgp.pubkey.file.location_**: The location on disk of the public key used by the cryptography algorithm. 
-6. **_priam.postrestorehook.enabled_**: indicates if postrestorehook is enabled.
-7. **_priam.postrestorehook_**: contains the command with arguments to be executed as part of postrestorehook. Priam would wait for completion of this hook before proceeding to starting C*.
-8. **_priam.postrestorehook.heartbeat.filename_**: heartbeat file that postrestorehook emits. Priam keeps a tab on this file to make sure postrestorehook is making progress. Otherwise, a new process of postrestorehook would be spawned (upon killing existing process if still exists)
-9. **_priam.postrestorehook.done.filename_**:'done' file that postrestorehook creates upon completion of execution.
-10. **_priam.postrestorehook.timeout.in.days_**:maximum time that Priam should wait before killing the postrestorehook process (if not already complete)
 
 # Support for Google Cloud/Secondary AWS accounts
 Currently, Google cloud and secondary/cross AWS accounts are mainly supported for restoring the backups. 
