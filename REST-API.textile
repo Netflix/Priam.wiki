@@ -26,6 +26,7 @@ h3. Nodetool commands
 
 |_. API |_. Description|_. Query params|
 |/v1/cassadmin/info | Get info (nodetool info) in json format |  |
+|/v1/cassadmin/partitioner | Get partitioner name |  |
 |/v1/cassadmin/ring/KEYSPACE | Get ring (nodetool ring) in json format. | Provide a Keyspace parameter |
 |/v1/cassadmin/flush |flushes all keyspaces |   |
 |/v1/cassadmin/compact | Run compaction |  |
