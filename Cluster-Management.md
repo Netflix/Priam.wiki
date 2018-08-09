@@ -4,9 +4,9 @@ Flush the data in Memtables on 1:* keyspaces from memory to disk
 1. **_priam.flush.keyspaces_**: To flush specific keyspaces, set property and provide a comma-delimited list of values (e.g. perftest,dse_system). If no override exists, all keyspaces (EXCLUDING system) will be flushed. Default: ```None```
 2. **_priam.flush.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for the flush. The default value is ```HOUR```. 
 * ```CRON```: This allows flush to run on CRON and it expects either a valid value of **_priam.flush.cron_** or no override(null) to be there. If not, priam will not start and fail fast. 
-* ```HOUR```: This allows flush to run either on a daily basis at a given hour or hourly at a certain minute. It expects either a valid value of **_priam.flush.interval_** or no override(null) to be there. If not, priam will not start and fail fast. 
-3. **_priam.flush.cron_**: This allows flush to be run on CRON. Example: you want to run flush every 15 minutes. Value needs to be a valid CRON expression. To disable flush, remove any overrides i.e. return null for this value. The default value is ```null```. 
-4. **_priam.flush.interval_**: Set this property to specify the interval between flushes. The value is a name=value where _name_ is an enum of _hour_ or _daily_. Default: ```None``` 
+* **Deprecated** ```HOUR```: This allows flush to run either on a daily basis at a given hour or hourly at a certain minute. It expects either a valid value of **_priam.flush.interval_** or no override(null) to be there. If not, priam will not start and fail fast. 
+3. **_priam.flush.cron_**: This allows flush to be run on CRON. Example: you want to run flush every 15 minutes. Value needs to be a valid CRON expression. To disable flush, remove any overrides i.e. return "-1" for this value. The default value is ```-1```. 
+4. **Deprecated**: **_priam.flush.interval_**: Set this property to specify the interval between flushes. The value is a name=value where _name_ is an enum of _hour_ or _daily_. Default: ```None``` 
 * _hour_ means the flush will run at every hour.  The value is an integer representing the minute.  E.g. ```hour=0``` will run on the hour, every hour.
 
 * _daily_ means the flush will run once daily at the specified time.  The value is an integer representing the hour. E.g. ```daily=10``` will run at 10:00 a.m. daily.
@@ -15,8 +15,23 @@ Flush the data in Memtables on 1:* keyspaces from memory to disk
 curl ```http://localhost:8080/Priam/REST/v1/cassadmin/flush```
 
 The result will be a json payload.
-* For success, the payload is a list of keyspace(s) flushed.  E.g. ```{"keyspace_flushed":["dse_system","perftest","system_traces"]}```
-* For failure, the payload will be ```{“status:ERROR”, “component:flush”}```
+* For success, the payload is ```{"Compcated":true}```
+* For failure, the payload will be ```{"status":"ERROR", "desc":"error_reason"}```
+
+# Compaction 
+Compact the data in SSTables on 1:* keyspaces/CF. 
+## Configuration
+1. **_priam.compaction.cf.include_**: Column Family(ies), comma delimited, to start compactions (user-initiated or on CRON). If no override exists, all keyspaces (EXCLUDING system) will be compacted. The expected format is keyspace.cfname. CF name allows special character "*" to denote all the columnfamilies in a given keyspace. e.g. keyspace1.* denotes all the CFs in keyspace1. Compaction exclude list is applied first to exclude CF/keyspace and then compaction include list is applied to include the CF's/keyspaces. Default: ```None```
+2.  **_priam.compaction.cf.exclude_**: Column Family(ies), comma delimited, to ignore while doing compactions (user-initiated or on CRON). The expected format is keyspace.cfname. CF name allows special character "*" to denote all the columnfamilies in a given keyspace. e.g. keyspace1.* denotes all the CFs in keyspace1. Compaction exclude list is applied first to exclude CF/keyspace and then compaction include list is applied to include the CF's/keyspaces. Default: ```None```
+3. **_priam.compaction.cron_**: This allows compactions to be run on CRON. Example: you want to run compaction every 1 hour. Value needs to be a valid CRON expression. To disable compaction, remove any overrides i.e. return -1 for this value. The default value is ```-1```. 
+
+
+## Manual Invocation
+curl ```http://localhost:8080/Priam/REST/v1/cassadmin/compcat```
+
+The result will be a json payload.
+* For success, the payload is ```{"Compcated":true}```
+* For failure, the payload will be ```{"status":"ERROR", "desc":"error_reason"}```
 
 # Backup
 Take the backup (full snapshot and incremental) of the cluster at a specified time. 
@@ -27,8 +42,8 @@ Take the backup (full snapshot and incremental) of the cluster at a specified ti
 
 1. **_priam.backup.schedule.type_**: This allows you to choose between 2 supported schedule types (CRON or HOUR) for backup. The default value is ```HOUR```. 
 * ```CRON```: This allows backup to run on CRON and it expects a valid value of **_priam.backup.cron_** to be there. If not, priam will not start and fail fast. 
-* ```HOUR```: This allows backup to run on a daily basis at a given hour. It expects a valid value of **_priam.backup.hour_** to be there. If not, priam will not start and fail fast. 
-2. **_priam.backup.hour_**: This allows backup to run on a daily basis at a given hour. If the value is ```-1```, it means snapshot backups and incremental are disabled. Default value: ```12```
+* **Deprecated**: ```HOUR```: This allows backup to run on a daily basis at a given hour. It expects a valid value of **_priam.backup.hour_** to be there. If not, priam will not start and fail fast. 
+2. **Deprecated**: **_priam.backup.hour_**: This allows backup to run on a daily basis at a given hour. If the value is ```-1```, it means snapshot backups and incremental are disabled. Default value: ```12```
 3. **_priam.backup.cron_**: This allows backups to be run on CRON. Example: you want to run a backup once a week. Value needs to be a valid CRON expression. To disable backup, use the value of ```-1```. The default value is to backup at ```12```. 
 4. **_priam.backup.threads_**: The number of backup threads to be used to upload files to S3. Default: ```2```
 5. **_priam.snapshot.keyspace.filter_**: List of the keyspace regex names separated by a comma to filter(exclude) while performing the snapshot for the cluster. E.g. ```system*,perftest*```. Default: ```None```
@@ -82,3 +97,5 @@ Currently, Google cloud and secondary/cross AWS accounts are mainly supported fo
 Priam can send a PRE and POST SNS message for each file that is going to be uploaded to S3. 
 ## Configuration
 1. **_priam.backup.notification.topic.arn_**: Amazon Resource Name for the SNS service where notifications need to be sent. This assumes that all the topics are created and the instance has permission to send SNS messages. Disabled if the value is null or empty. Default: ```None```. 
+
+***
