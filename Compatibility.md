@@ -12,8 +12,8 @@ Priam versions and their compatibility with Cassandra versions in explained in m
 |Priam Branch (Release) |Cassandra Version |Description |
 | :------- | :---- | :--- |
 |master |C* 1.2 - 2.0| Currently it supports C* v1.2 and 2.0. No longer under active development|
-|3.11| C* 3.11 | Currently it supports Apache Cassandra 3.11 |
-|3.x| C* 2.1.x and C* 3.0.x | Any minor version of C* 2.1.x and C* 3.0.x is supported|
+|3.11| C* 3.11 | Currently it supports Apache Cassandra 3.x |
+|3.x| C* 2.1.x and C* 3.0.x | Any minor version of C* 2.1.x|
 |2.x| C* 2.0.x| Any minor version of C* 2.0.x is supported. No longer under active development|
 |1.2.x | C* 1.2 only | Any minor version of C* 1.2.x is supported. No longer under active development |
 |1.1| C* 1.1 only| No longer under active devleopment|
