@@ -5,8 +5,7 @@ Priam is a co-process that runs alongside Cassandra on every node to provide the
 2.  Perform backups and recovery
 3.  Automated token assignment
 4.  Automated Configuration management
-5.  Provide REST API to query Cassandra metrics
-6.  Monitoring and Insights Integration
+5.  Monitoring and Insights Integration
 
 The name 'Priam' refers to the King of Troy, in Greek mythology, who was the father of Cassandra.
 
