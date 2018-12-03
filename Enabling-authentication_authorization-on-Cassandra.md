@@ -49,3 +49,5 @@ priam.authorizer = org.apache.cassandra.auth.CassandraAuthorizer
 ```
 
 * Perform a rolling restart of Priam and Cassandra on all the instances. 
+
+* Make sure to give permissions to app users to do SELECT etc. via GRANT command.
