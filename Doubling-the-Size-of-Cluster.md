@@ -1,1 +1,0 @@
-Instructions for Doubling the Size of Cluster goes here.
